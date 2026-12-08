@@ -236,7 +236,7 @@ SPR.pigeon=["................","................","......zzzz......",".....zzzzz
 SPR.vigile=["................","....kkkkkkkk....","...kkkkkkkkkk...","...dddddddddd...","...dkkkddkkkd...","...dddddddddd...","...ddd.kk.ddd...","....dddddddd....","..kkkkkkkkkkkk..",".kkkkkwwkkkkkkk.",".kk.kkkkkkkk.kk.",".dd.kkyykkkk.dd.",".....kkkkkkk....","......kk..kk....","......kk..kk....",".....kkk..kkk..."];
 
 const PAL={'.':null,k:'#0b0820',w:'#ffffff',s:'#f1c79a',d:'#c98f63',h:'#1b1b2f',H:'#3d3a7a',r:'#ff4d4d',R:'#9e1630',b:'#2e6bff',B:'#1a3a9e',c:'#2ef2ff',p:'#ff3ea5',y:'#ffe14d',Y:'#c99a00',g:'#5dff8a',G:'#1f8a46',o:'#ff9a3c',n:'#6b4a2b',z:'#8a8aa8',Z:'#4a4a66',v:'#a35cff',V:'#5a2aa0',m:'#e8e8f0'};
-function draw(cv,key,tint,ov){const g=cv.getContext('2d');g.clearRect(0,0,16,16);const m=SPR[key];for(let y=0;y<16;y++)for(let x=0;x<16;x++){let ch=m[y][x];let col;if(ov&&ov[ch])col=ov[ch];else if(ch==='a')col=(tint||['#fff','#aaa'])[0];else if(ch==='A')col=(tint||['#fff','#aaa'])[1];else col=PAL[ch];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}}
+function draw(cv,key,tint,ov){const g=cv.getContext('2d');g.clearRect(0,0,16,16);const m=SPR[key];for(let y=0;y<16;y++)for(let x=0;x<16;x++){let ch=m[y][x];let col;if(ov&&ov[ch])col=ov[ch];else if(ch==='a')col=(tint||['#fff','#aaa'])[0];else if(ch==='A')col=(tint||['#fff','#aaa'])[1];else col=PAL[ch];if(col){g.fillStyle=col;g.fillRect(x,y,1,1)}}if(ov&&ov.tusk){g.fillStyle='#fffbe6';g.fillRect(5,7,1,1);g.fillRect(9,7,1,1);g.fillRect(5,6,1,1);g.fillRect(9,6,1,1)}}
 
 /* ===================== DONNÉES — LES TERRES D'ÉRYNDAL ===================== */
 const STATS={FOR:'Force',DEX:'Dextérité',INT:'Intelligence',CHA:'Charisme'};
@@ -244,6 +244,7 @@ const RACES={
 humain:{n:'Humain',ic:'🧑',b:{FOR:1,DEX:1,INT:1,CHA:1},skin:'#f1c79a',hair:'#1b1b2f',d:'Polyvalents et têtus. +1 partout.'},
 elfe:{n:'Elfe de Brume',ic:'🧝',b:{DEX:2,INT:1},skin:'#e8d9ff',hair:'#e8e8f0',d:'Nés dans le brouillard d\'Ysmir. +2 DEX, +1 INT.'},
 nain:{n:'Nain des Forges',ic:'🧔',b:{FOR:2,CHA:1},skin:'#e0a77a',hair:'#ff9a3c',d:'Sang de lave, rire de tonnerre. +2 FOR, +1 CHA.'},
+orc:{n:'Orc des Cendres',ic:'👹',b:{FOR:2,CHA:-1},hp:3,skin:'#7fa86a',hair:'#2a2a2a',tusk:1,d:'Nés dans les Steppes de Cendre. +2 FOR, +3 PV max, −1 CHA.',trait:'Endurance implacable : 1 fois par combat, tu tombes à 1 PV au lieu de mourir.'},
 sylvae:{n:'Sylvae',ic:'🐾',b:{DEX:1,CHA:2},skin:'#c98f63',hair:'#5dff8a',d:'Peuple-félin des forêts. +2 CHA, +1 DEX.'}
 };
 const CLASSES={
@@ -308,7 +309,7 @@ const NPCS={
 ysolde:{n:'L\'Ancienne Ysolde',spr:'mamie',ov:{v:'#2ef2ff',V:'#1a3a9e'},zone:'brumeval',sub:'La doyenne du hameau. Ses yeux brillent.',
  start:s=>!s.f.intro?'intro':(s.q.renard&&s.q.renard.s===1&&!s.f.baies_b?'baies':'idle'),
  nodes:{
-  intro:{t:'« Te voilà enfin, Écho. Tu ne t\'en souviens pas, mais tu es déjà mort 846 fois. Chaque fois, l\'Éclipse te renvoie ici, à l\'aube qui ne vient jamais. »',c:[{t:'« Un… Écho ? »',go:'lore'},{t:'« Dites-moi juste qui je dois frapper. »',go:'lore2'}]},
+  intro:{t:s=>(S.race==='orc'?'« Un orc des Cendres… les enfants vont avoir peur, mais moi non. Te voilà enfin, Écho.':'« Te voilà enfin, Écho.')+' Tu ne t\'en souviens pas, mais tu es déjà mort 846 fois. Chaque fois, l\'Éclipse te renvoie ici, à l\'aube qui ne vient jamais. »',c:[{t:'« Un… Écho ? »',go:'lore'},{t:'« Dites-moi juste qui je dois frapper. »',go:'lore2'}]},
   lore:{t:'« Ceux que la mort refuse. Morvhal, le Roi sans Aube, a enfermé le soleil dans sa Citadelle. Tant qu\'il règne, toi tu reviens. Lui aussi. »',c:[{t:'« Comment je l\'arrête ? »',go:'lore2'}]},
   lore2:{t:'« Va voir le Sage Orrin, à la Cité d\'Ardent, derrière la Forêt des Murmures. Prends ce bâton, et ce pain d\'elfe. Et reviens vivant… si tu peux. »',c:[{t:'Prendre les objets et partir',ef:[['item','baton'],['item','pain'],['flag','intro'],['q','eclipse',1],['xp',20]],go:'end'}]},
   idle:{t:'« La brume se souvient de toi, Écho. Ne la fais pas attendre. »',c:[{t:'Demander de l\'aide',chk:['CHA',10],ok:'help',ko:'nohelp'},{t:'Partir',go:'end'}]},
@@ -328,12 +329,14 @@ bandit:{n:'Le Bandit du Pont',spr:'gang',ov:{g:'#6b4a2b',G:'#3d2a10'},zone:'fore
  start:s=>s.f.pont?'done':'meet',
  nodes:{
   meet:{t:'« Halte, voyageur. Le pont, c\'est péage. Cinq pièces d\'or, ou tu nages avec les anguilles. »',c:[
+   {t:'👹 Montrer tes défenses et grogner',req:s=>s.race==='orc',chk:['FOR',9],ok:'win_orc',ko:'angry'},
    {t:'Le fixer sans ciller',chk:['FOR',13],ok:'win_for',ko:'angry'},
    {t:'Le ridiculiser devant ses copains',chk:['CHA',12],ok:'win_cha',ko:'angry'},
    {t:'Passer en équilibre sur la rambarde',chk:['DEX',13],ok:'win_dex',ko:'angry'},
    {t:'Payer 5 pièces',req:s=>s.gold>=5,ef:[['gold',-5]],go:'paid'},
    {t:'⚔️ Combat',ef:[['fight','bandit','beaten','bandit']]}]},
   angry:{t:'« Tu te crois drôle ? Dégaine ! »',c:[{t:'⚔️ Se battre',ef:[['fight','bandit','beaten','bandit']]}]},
+  win_orc:{t:'Il devient blanc. « Un… un orc des Cendres ?! Prends le pont, prends ma bourse, prends tout ! »',c:[{t:'Traverser 😈',ef:[['flag','pont'],['flag','ardent'],['flag','marais'],['q','eclipse',2],['xp',80],['gold',10]],go:'end'}]},
   win_for:{t:'Il recule. « T\'as les yeux de quelqu\'un qui est déjà mort… Passe. »',c:[{t:'Traverser',ef:[['flag','pont'],['flag','ardent'],['flag','marais'],['q','eclipse',2],['xp',80]],go:'end'}]},
   win_cha:{t:'Ses propres complices éclatent de rire. Il s\'enfuit, rouge de honte, en laissant tomber sa bourse.',c:[{t:'Traverser 😎',ef:[['flag','pont'],['flag','ardent'],['flag','marais'],['q','eclipse',2],['xp',80],['gold',6]],go:'end'}]},
   win_dex:{t:'Tu traverses sur la rambarde comme un chat. Il ne comprend même pas ce qui s\'est passé.',c:[{t:'Traverser',ef:[['flag','pont'],['flag','ardent'],['flag','marais'],['q','eclipse',2],['xp',80]],go:'end'}]},
@@ -353,10 +356,12 @@ grizzak:{n:'Chef Gobelin Grizzak',spr:'gang',ov:{s:'#5dff8a',d:'#1f8a46',g:'#6b4
  start:s=>s.f.grizzak?'done':'meet',
  nodes:{
   meet:{t:'« GRIZZAK VOIT HUMAIN. Humain veut brillant ? Brillant à GRIZZAK maintenant. »',c:[
+   {t:'👹 « Grand cousin vert ordonne. Rends le brillant. »',req:s=>s.race==='orc',chk:['FOR',11],ok:'cousin',ko:'fight'},
    {t:'Négocier',chk:['CHA',15],ok:'deal',ko:'fight'},
    {t:'L\'embrouiller avec une énigme',chk:['INT',14],ok:'deal',ko:'fight'},
    {t:'⚔️ Combat',go:'fight'}]},
   fight:{t:'« GRIZZAK ÉCRASE ! »',c:[{t:'⚔️ Se battre',ef:[['fight','gobelin','beaten','grizzak']]}]},
+  cousin:{t:'Grizzak se jette à genoux. « GRAND COUSIN ORC ! Grizzak savait pas ! Prends brillant ! Prends potion aussi ! »',c:[{t:'Récupérer l\'amulette 💪',ef:[['item','amul_t'],['item','potion'],['flag','grizzak'],['q','tobbin',1],['xp',130]],go:'end'}]},
   deal:{t:'Il réfléchit si fort que de la fumée sort de ses oreilles. « …D\'accord. Grizzak rend brillant. Grizzak pas comprendre, mais d\'accord. »',c:[{t:'Récupérer l\'amulette',ef:[['item','amul_t'],['flag','grizzak'],['q','tobbin',1],['xp',120]],go:'end'}]},
   beaten:{t:'Grizzak s\'écroule dans ses champignons. L\'amulette de Tobbin roule à tes pieds.',c:[{t:'La ramasser',ef:[['item','amul_t'],['flag','grizzak'],['q','tobbin',1]],go:'end'}]},
   done:{t:'Le trône de champignons est vide. Une odeur de fromage persiste.',c:[{t:'🍄',go:'end'}]}
@@ -431,10 +436,12 @@ ruines:{n:'Les Ruines Englouties',spr:'vigile',ov:{k:'#3d3a7a',d:'#3d3a7a',w:'#a
 brunhild:{n:'Brunhild la Forgeronne',spr:'cantine',ov:{w:'#ff9a3c',m:'#6b4a2b',s:'#e0a77a',g:'#ff4d4d'},zone:'givrecroc',sub:'Naine des Forges, marteau de lave',
  start:s=>s.f.cledaube?'after':(s.inv.includes('eclat')?'forge':'meet'),
  nodes:{
-  meet:{t:'« Un humain dans ma forge ? Si t\'as pas de métal rare, t\'as rien à faire ici. »',c:[{t:'« Je reviendrai. »',go:'end'}]},
+  meet:{t:'« Un étranger dans ma forge ? Si t\'as pas de métal rare, t\'as rien à faire ici. »',c:[{t:'« Je reviendrai. »',go:'end'}]},
   forge:{t:'Elle voit l\'Éclat de Lune et lâche son marteau. « Par la barbe de mes ancêtres… Une Clé d\'Aube. Mais ma forge est gelée. Un golem de givre garde le cœur du volcan. »',c:[
    {t:'« Je m\'en occupe. »',go:'golem'},
+   {t:'👹 Parler des forges de lave des Steppes de Cendre',req:s=>s.race==='orc',chk:['CHA',10],ok:'orcforge',ko:'golem'},
    {t:'Rallumer la forge avec une rune de feu',chk:['INT',16],ok:'forged',ko:'golem'}]},
+  orcforge:{t:'Brunhild éclate de rire. « Un orc qui connaît le feu ! Viens, on réveille cette forge ensemble. » Vos deux marteaux frappent en rythme.',c:[{t:'Forger !',go:'forged'}]},
   golem:{t:'Le sol tremble. Le Golem de Givre se réveille.',c:[{t:'⚔️ Combat',ef:[['fight','golem','forged','brunhild']]}]},
   forged:{t:'La forge rugit. Brunhild frappe l\'éclat 847 fois. La Clé d\'Aube naît dans une gerbe d\'étincelles dorées.',c:[{t:'Prendre la Clé d\'Aube',ef:[['item','cledaube'],['flag','cledaube'],['flag','citadelle'],['q','eclipse',5],['xp',120]],go:'end'}]},
   after:{t:'« Va, Écho. Et ramène-nous le soleil. J\'ai froid aux pieds depuis 300 jours. »',c:[{t:'⚒️',go:'end'}]}
@@ -444,6 +451,7 @@ garde:{n:'Le Chevalier Déchu',spr:'rer',ov:{B:'#1b1b2f',b:'#3d3a7a',s:'#8a8aa8'
  nodes:{
   meet:{t:'« Nul ne passe la Porte Noire. J\'ai juré à Morvhal. Il y a si longtemps… je ne me souviens même plus pourquoi. »',c:[
    {t:'Présenter la Clé d\'Aube',req:s=>s.inv.includes('cledaube'),go:'key'},
+   {t:'👹 « Mon peuple aussi a servi un faux roi. On l\'a quitté. »',req:s=>s.race==='orc',chk:['CHA',13],ok:'ok',ko:'fight'},
    {t:'Lui rappeler son serment de chevalier',chk:['CHA',17],ok:'ok',ko:'fight'},
    {t:'Te faufiler dans son ombre',chk:['DEX',16],ok:'ok',ko:'fight'},
    {t:'Partir',go:'end'}]},
@@ -538,9 +546,9 @@ init(){draw($('tHero'),'hero');if(load())$('contBtn').style.display='inline-bloc
 show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))},
 newGame(){if(load()&&!confirm('Effacer ta partie actuelle ?'))return;this.selCls='barde';this.selRace='humain';this.renderCls();this.show('create')},
 continue(){S=load();this.toMap()},
-heroOv(c,r){r=RACES[r||S.race];return{r:CLASSES[c||S.cls].col,s:r.skin,h:r.hair}},renderCls(){$('raceList').innerHTML=Object.entries(RACES).map(([k,r])=>`<div class="tab" style="${this.selRace===k?'border-color:var(--y);box-shadow:0 0 14px #ffe14d66':''};font-size:11px" onclick="G.selRace='${k}';G.renderCls()">${r.ic}<br>${r.n}</div>`).join('');const el=$('clsList');el.innerHTML='';Object.entries(CLASSES).forEach(([k,c],i)=>{const d=document.createElement('div');d.className='cls'+(this.selCls===k?' sel':'');d.style.animationDelay=i*70+'ms';d.innerHTML=`<canvas class="pix" width="16" height="16"></canvas><b>${c.ic} ${c.n}</b><small>${c.dd} · ${c.atk}</small>`;draw(d.querySelector('canvas'),'hero',null,this.heroOv(k,this.selRace));d.onclick=()=>{this.selCls=k;this.renderCls();const[x,y]=center(d);burst(x,y,[c.col,'#fff'],20);sfx('coin')};el.appendChild(d)});
- const c=CLASSES[this.selCls],R=RACES[this.selRace];const st0={};for(const s in c.st)st0[s]=c.st[s]+(R.b[s]||0);$('clsInfo').innerHTML=`<b>${R.ic} ${R.n} · ${c.ic} ${c.n}</b> <small>${R.d}<br>${c.desc}</small><div class="statrow">${Object.keys(STATS).map(s=>`<span class="st">${s} ${st0[s]} (${mod(st0[s])>=0?'+':''}${mod(st0[s])})</span>`).join('')}<span class="st">❤️ ${c.hp}</span></div><div class="obj" style="margin-top:8px;font-size:12px;color:var(--y)">✨ Pouvoir : ${c.pow}<br><span style="color:#c9b8ff">${c.powd}</span></div>`},
-confirmClass(){const c=CLASSES[this.selCls],R=RACES[this.selRace];const st0={};for(const k in c.st)st0[k]=c.st[k]+(R.b[k]||0);S={cls:this.selCls,race:this.selRace,lvl:1,xp:0,st:st0,maxhp:c.hp+mod(st0.FOR)+2,gold:10,inv:[],eq:{arme:null,tenue:null,acc:null},f:{},q:{eclipse:{s:0}},zone:START,loops:1,kills:0};S.hp=S.maxhp;save();flash();banner('ÉCHO N°847<br>BRUMEVAL · L’AUBE NE VIENT PAS','#2ef2ff');this.toZone(START,true)},
+heroOv(c,r){r=RACES[r||S.race];return{r:CLASSES[c||S.cls].col,s:r.skin,h:r.hair,tusk:r.tusk}},renderCls(){$('raceList').innerHTML=Object.entries(RACES).map(([k,r])=>`<div class="tab" style="${this.selRace===k?'border-color:var(--y);box-shadow:0 0 14px #ffe14d66':''};font-size:11px" onclick="G.selRace='${k}';G.renderCls()">${r.ic}<br>${r.n}</div>`).join('');const el=$('clsList');el.innerHTML='';Object.entries(CLASSES).forEach(([k,c],i)=>{const d=document.createElement('div');d.className='cls'+(this.selCls===k?' sel':'');d.style.animationDelay=i*70+'ms';d.innerHTML=`<canvas class="pix" width="16" height="16"></canvas><b>${c.ic} ${c.n}</b><small>${c.dd} · ${c.atk}</small>`;draw(d.querySelector('canvas'),'hero',null,this.heroOv(k,this.selRace));d.onclick=()=>{this.selCls=k;this.renderCls();const[x,y]=center(d);burst(x,y,[c.col,'#fff'],20);sfx('coin')};el.appendChild(d)});
+ const c=CLASSES[this.selCls],R=RACES[this.selRace];const st0={};for(const s in c.st)st0[s]=c.st[s]+(R.b[s]||0);$('clsInfo').innerHTML=`<b>${R.ic} ${R.n} · ${c.ic} ${c.n}</b> <small>${R.d}${R.trait?'<br>🔥 '+R.trait:''}<br>${c.desc}</small><div class="statrow">${Object.keys(STATS).map(s=>`<span class="st">${s} ${st0[s]} (${mod(st0[s])>=0?'+':''}${mod(st0[s])})</span>`).join('')}<span class="st">❤️ ${c.hp+(RACES[this.selRace].hp||0)}</span></div><div class="obj" style="margin-top:8px;font-size:12px;color:var(--y)">✨ Pouvoir : ${c.pow}<br><span style="color:#c9b8ff">${c.powd}</span></div>`},
+confirmClass(){const c=CLASSES[this.selCls],R=RACES[this.selRace];const st0={};for(const k in c.st)st0[k]=c.st[k]+(R.b[k]||0);S={cls:this.selCls,race:this.selRace,lvl:1,xp:0,st:st0,maxhp:c.hp+mod(st0.FOR)+2+(R.hp||0),gold:10,inv:[],eq:{arme:null,tenue:null,acc:null},f:{},q:{eclipse:{s:0}},zone:START,loops:1,kills:0};S.hp=S.maxhp;save();flash();banner('ÉCHO N°847<br>BRUMEVAL · L’AUBE NE VIENT PAS','#2ef2ff');this.toZone(START,true)},
 /* ---------- topbar & tabs ---------- */
 topbar(id){const c=CLASSES[S.cls];$(id).innerHTML=`<div class="ava"><canvas class="pix" width="16" height="16"></canvas></div><div class="bars"><div class="bar hp"><i style="width:${S.hp/S.maxhp*100}%"></i><span>❤️ ${S.hp}/${S.maxhp}</span></div><div class="bar xp"><i style="width:${S.xp/xpNeed(S.lvl)*100}%"></i><span>XP ${S.xp}/${xpNeed(S.lvl)}</span></div></div><div style="text-align:right"><div class="lvl px">NIV ${S.lvl}</div><div class="gold">🪙 ${S.gold}</div></div>`;draw($(id).querySelector('canvas'),'hero',null,this.heroOv())},
 tabs(id){$(id).innerHTML=`<div class="tab" onclick="G.sheet('quests')">📜 Quêtes<span class="dot" style="display:${S.newQ?'block':'none'}"></span></div><div class="tab" onclick="G.sheet('inv')">🎒 Sac</div><div class="tab" onclick="G.sheet('char')">🧙 Perso${S.pts?'<span class="dot" style="display:block"></span>':''}</div>`},
@@ -583,7 +591,7 @@ say(t){return new Promise(res=>{this.show('dlg');$('dName').textContent='Narrate
 /* ---------- dialogues ---------- */
 talk(id,node){const n=NPCS[id];this.cur=id;this.show('dlg');draw($('dPort'),n.spr,n.tint,n.ov);$('dName').textContent=n.n;this.node(node||n.start(S))},
 type(t){const el=$('dText');el.textContent='';el.classList.add('typing');clearInterval(this.ti);let i=0;this.ti=setInterval(()=>{i+=2;el.textContent=t.slice(0,i);if(i>=t.length){clearInterval(this.ti);el.classList.remove('typing')}},16);el.onclick=()=>{clearInterval(this.ti);el.textContent=t;el.classList.remove('typing')}},
-node(nid){if(nid==='end'){return this.toZone(S.zone)}const N=NPCS[this.cur].nodes[nid];this.type(N.t);const C=$('dCh');C.innerHTML='';
+node(nid){if(nid==='end'){return this.toZone(S.zone)}const N=NPCS[this.cur].nodes[nid];this.type(typeof N.t==='function'?N.t(S):N.t);const C=$('dCh');C.innerHTML='';
  N.c.forEach((c,i)=>{const okReq=!c.req||c.req(S);const b=document.createElement('div');b.className='ch'+(okReq?'':' dis');b.style.animationDelay=(250+i*80)+'ms';
   let tag='';if(c.chk){const m=mod(stat(c.chk[0]));const chance=Math.max(5,Math.min(95,(21-(c.chk[1]-m))*5));tag=`<span class="tag" style="color:${chance>=60?'#5dff8a':chance>=35?'#ffe14d':'#ff4d4d'}">🎲 ${c.chk[0]} DD${c.chk[1]} · ${chance}%</span>`}
   b.innerHTML=`<span>${c.t}</span>${tag}`;b.onclick=()=>{if(!okReq){toast('Impossible pour l\'instant');return}this.choose(c)};C.appendChild(b)})},
@@ -661,7 +669,7 @@ async enemyTurn(){const F=this.F;await wait(300);const es=$('feS'),ps=$('fpS');
  for(let k=0;k<multi;k++){es.classList.remove('ll');void es.offsetWidth;es.classList.add('ll');await wait(180);
   const r=rnd(20)+F.atk;if(r>=AC()){const d=roll(1,F.die)+Math.floor(F.atk/2);S.hp=Math.max(0,S.hp-d);ps.classList.remove('hit');void ps.offsetWidth;ps.classList.add('hit');const[x,y]=center(ps);slash(x,y,'#ff4d4d');burst(x,y,['#ff4d4d','#fff'],22,6);popNum(ps,'-'+d,'#ff4d4d');sfx('hit');if(d>=6){shake();flash('#ff0033');vib(60)}this.log(`${F.n} te touche (${r} vs CA ${AC()}) : -${d} PV.`)}
   else{popNum(ps,'ESQUIVE','#7fb3ff');sfx('blk');this.log(`${F.n} attaque (${r} vs CA ${AC()})… tu esquives !`)}
-  this.fRender();await wait(550);if(S.hp<=0)break}
+  if(S.hp<=0&&S.race==='orc'&&!F.endur){F.endur=1;S.hp=1;const[x,y]=center(ps);burst(x,y,['#5dff8a','#ff4d4d','#fff'],70,9);ring(x,y,'#5dff8a');flash('#5dff8a');banner('💢 ENDURANCE IMPLACABLE<br>Tu refuses de tomber !','#5dff8a');sfx('ult');this.log('Le sang orque bout : tu restes debout à 1 PV !')}this.fRender();await wait(550);if(S.hp<=0)break}
  if(multi>1&&!F.enraged){F.enraged=1;banner('🔥 MORVHAL ENTRE EN RAGE<br>2 attaques par tour','#ff4d4d')}
  save();if(S.hp<=0)return this.fLose();F.busy=0;this.fActions()},
 async fWin(){const F=this.F,es=$('feS');const[x,y]=center(es);for(let i=0;i<4;i++){burst(x+(Math.random()-.5)*60,y+(Math.random()-.5)*60,['#ffe14d','#ff3ea5','#2ef2ff','#fff'],30,8);await wait(120)}
