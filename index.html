@@ -52,7 +52,7 @@ h2{margin:14px 0 8px;font-size:12px;color:var(--c)}
 /* battle */
 #battle{padding-left:8px;padding-right:8px}
 .stage{font-size:10px;color:#c9b8ff;text-align:center;margin:2px 0 4px}
-.arena{position:relative;flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:space-between;padding:0 6px 6px}
+.arena{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:space-between;padding:0 6px 6px}
 .fighter{position:relative;display:flex;flex-direction:column;align-items:center;width:46%}
 .fighter canvas.spr{width:120px;height:120px;image-rendering:pixelated;transition:transform .15s}
 .enemy canvas.spr{width:140px;height:140px}
@@ -338,7 +338,7 @@ startTurn(){const B=this.B,R=this.R,p=R.esp.pow||{};B.turn++;B.en=3+(p.enAll||0)
  this.drawCards(5+(B.turn===1?(p.draw1||0):0));this.renderIntent();this.renderBars();B.busy=false;$('endBtn').disabled=false},
 drawCards(n){const B=this.B;for(let i=0;i<n;i++){if(!B.draw.length){B.draw=shuffle(B.disc);B.disc=[]}if(!B.draw.length)break;if(B.hand.length>=8)break;B.hand.push(B.draw.pop())}this.renderHand(true)},
 renderHand(anim){const B=this.B,h=$('hand');h.innerHTML='';const n=B.hand.length,W=Math.min(innerWidth,520)-46;const step=Math.min(100,(W-86)/Math.max(1,n-1));const start=(W-(step*(n-1)+86))/2;
- B.hand.forEach((k,i)=>{const c=CARDS[k];const d=document.createElement('div');d.className='card '+c.t+(c.c>B.en?' no':'')+(anim?' drawn':'');d.style.left=(start+6+i*step)+'px';const rot=(i-(n-1)/2)*5;d.style.transform=`rotate(${rot}deg) translateY(${Math.abs(i-(n-1)/2)*4}px)`;d.style.animationDelay=(i*60)+'ms';d.style.zIndex=i;
+ B.hand.forEach((k,i)=>{const c=CARDS[k];const d=document.createElement('div');d.className='card '+c.t+(c.c>B.en?' no':'')+(anim?' drawn':'');d.style.left=(start+12+i*step)+'px';const rot=(i-(n-1)/2)*5;d.style.transform=`rotate(${rot}deg) translateY(${Math.abs(i-(n-1)/2)*4}px)`;d.style.animationDelay=(i*60)+'ms';d.style.zIndex=i;
   let desc=c.d;if(c.dmg&&!c.web){desc=desc.replace(/\d+/,c.dmg+this.atkBonus())}
   d.innerHTML=`<div class="cost">${c.c}</div><div class="ci">${c.i}</div><div class="cn">${c.n}</div><div class="cd">${desc}</div>`;
   d.onclick=()=>this.play(i,d);h.appendChild(d)});
